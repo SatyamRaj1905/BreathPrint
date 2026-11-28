@@ -1,0 +1,9 @@
+node_modules
+.next
+coverage
+playwright-report
+test-results
+package-lock.json
+FIRST_ATTEMPT_98_PLAYBOOK.md
+.env*
+next-env.d.ts

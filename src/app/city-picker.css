@@ -1,0 +1,48 @@
+.profile-dialog .city-picker-label {
+  margin-bottom: 0;
+}
+.city-picker-suggestions {
+  list-style: none;
+  padding: 5px;
+  margin: 6px 0 10px;
+  max-height: min(17rem, 36dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #ccd8ce;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 8px 20px #193b2010;
+}
+.city-picker-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 48px;
+  padding: 9px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.city-picker-option:hover,
+.city-picker-option.is-active {
+  background: #e9f0e5;
+  outline: 1px solid #607d52;
+  outline-offset: -1px;
+}
+.city-option-name {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.city-option-state,
+.city-picker-current {
+  color: #56694c;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.city-picker-current {
+  margin-top: 8px;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}

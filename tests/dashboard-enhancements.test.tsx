@@ -1,0 +1,157 @@
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { Dashboard } from '@/components/dashboard';
+import { AssistantCard } from '@/components/assistant-card';
+import { householdStore } from '@/client/storage';
+import { createPlan, DEFAULT_PROFILE } from '@/domain/planner';
+import { createFallback } from '@/domain/fallback';
+
+beforeEach(() => {
+  householdStore.update({
+    version: 1,
+    profile: DEFAULT_PROFILE,
+    completed: [],
+  });
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value() {
+      this.setAttribute('open', '');
+    },
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+it('makes My routine distinct, supports progress filters, and restores a reset checklist', async () => {
+  const user = userEvent.setup();
+  render(<Dashboard />);
+  await user.click(screen.getByRole('button', { name: /^My routine$/ }));
+  expect(
+    screen.getByRole('heading', {
+      name: 'Your routine, one choice at a time.',
+    }),
+  ).toBeVisible();
+  expect(screen.getByRole('slider')).toBeVisible();
+  await user.click(
+    screen.getByRole('checkbox', { name: /Complete: Replace one car/ }),
+  );
+  await user.click(screen.getByRole('button', { name: /^Reset checklist$/ }));
+  expect(
+    screen.getByRole('checkbox', { name: /Complete: Replace one car/ }),
+  ).not.toBeChecked();
+  await user.click(screen.getByRole('button', { name: /Undo/ }));
+  expect(
+    screen.getByRole('checkbox', { name: /Complete: Replace one car/ }),
+  ).toBeChecked();
+  await user.click(screen.getByRole('button', { name: /^Completed/ }));
+  expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+  await user.click(
+    screen.getByRole('checkbox', { name: /Complete: Replace one car/ }),
+  );
+  expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+});
+
+it('moves focus into the active workspace and lets the brand return home', async () => {
+  const user = userEvent.setup();
+  render(<Dashboard />);
+  await user.click(screen.getByRole('button', { name: /^Community$/ }));
+  expect(
+    screen.getByRole('region', { name: 'Community workspace' }),
+  ).toHaveFocus();
+  expect(
+    screen.getByRole('region', { name: 'A little guidance, just for you.' }),
+  ).toBeVisible();
+  await user.click(screen.getByRole('link', { name: 'BreathPrint home' }));
+  expect(screen.getByRole('button', { name: /^Today$/ })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await user.click(screen.getByRole('button', { name: /^Our approach$/ }));
+  await user.click(screen.getByRole('button', { name: 'Ask my AI companion' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('region', { name: 'A little guidance, just for you.' }),
+    ).toHaveFocus(),
+  );
+});
+
+it('never resurrects completion history after saving a new profile', async () => {
+  const user = userEvent.setup();
+  render(<Dashboard />);
+  await user.click(screen.getByRole('button', { name: /^My routine$/ }));
+  await user.click(
+    screen.getByRole('checkbox', { name: /Complete: Replace one car/ }),
+  );
+  await user.click(screen.getByRole('button', { name: /^Reset checklist$/ }));
+  expect(screen.getByRole('button', { name: /Undo/ })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Personalize my plan' }));
+  await user.type(
+    screen.getByRole('combobox', { name: 'Search cities' }),
+    'Mumbai',
+  );
+  await user.click(screen.getByRole('option', { name: /^Mumbai/ }));
+  await user.click(screen.getByRole('button', { name: 'Save my plan' }));
+  expect(
+    screen.queryByRole('button', { name: /Undo/ }),
+  ).not.toBeInTheDocument();
+  expect(householdStore.getSnapshot().state.completed).toEqual([]);
+});
+
+it('recovers when a user returns to the goal of an aborted pending request', async () => {
+  const user = userEvent.setup();
+  let resolveOld: (value: Response) => void = () => {};
+  const fallback = createFallback({ profile: DEFAULT_PROFILE, goal: 'family' });
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveOld = resolve;
+        }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ ...fallback, mode: 'gemini', reason: 'none' }),
+    );
+  vi.stubGlobal('fetch', fetcher);
+  render(<AssistantCard plan={createPlan(DEFAULT_PROFILE)} />);
+  await user.click(screen.getByRole('button', { name: 'Explain my plan' }));
+  await user.selectOptions(
+    screen.getByLabelText('What would you like help with?'),
+    'home',
+  );
+  await user.selectOptions(
+    screen.getByLabelText('What would you like help with?'),
+    'family',
+  );
+  expect(screen.getByRole('button', { name: 'Explain my plan' })).toBeEnabled();
+  await user.click(screen.getByRole('button', { name: 'Explain my plan' }));
+  await waitFor(() =>
+    expect(screen.getByText(/Generated by Gemini/)).toBeVisible(),
+  );
+  await act(async () =>
+    resolveOld(
+      Response.json({
+        ...fallback,
+        introduction:
+          'An obsolete answer must never replace the active explanation.',
+      }),
+    ),
+  );
+  expect(
+    screen.queryByText(
+      'An obsolete answer must never replace the active explanation.',
+    ),
+  ).not.toBeInTheDocument();
+  expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
+    fallback.actionReasons[0]?.explanation ?? '',
+  );
+});
+
+it('lets visitors use AI without entering a provider key or deployment code', () => {
+  render(<AssistantCard plan={createPlan(DEFAULT_PROFILE)} />);
+  expect(
+    screen.queryByLabelText('Deployment access code'),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Explain my plan' })).toBeEnabled();
+});
