@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The prepared `.env.local` contains a blank `GEMINI_API_KEY`, local `APP_ORIGIN`. If absent, copy `.env.example` to `.env.local`. Add your key and restart the server to enable Gemini. Leave it blank to use demo mode.
+Open `http://localhost:3000`. Use the ignored `.env.local` for your server-side `GEMINI_API_KEY` and local `APP_ORIGIN`. If absent, copy `.env.example` to `.env.local`. Add your key and restart the server to enable Gemini. Leave it blank to use demo mode.
 
 `APP_ORIGIN` must exactly match the browser origin. For local work, visit `localhost:3000` when using the supplied value; `127.0.0.1:3000` is a different origin. For hosted production, use the exact HTTPS origin. [DEPLOY.md](DEPLOY.md) contains the full Render procedure.
 
@@ -65,3 +65,9 @@ Final local gate measurements are recorded in `JUDGING.md`. A live provider chec
 ## Chat recovery
 
 Open **Ask BreathPrint** for supported project questions. Ask a quick question first if a free-form question is outside scope. An unavailable, invalid, rate-limited or offline request keeps the matching built-in answer visible. Stop cancels a pending response; Clear chat removes session messages and cancels pending work. Closing cancels pending work, and a profile change clears obsolete conversation context. Messages are not restored after a page reload. No chat transcript is written to browser storage by the app.
+
+## GitHub verification failure
+
+A successful Render build does not imply that GitHub’s broader `verify:full` gate passed. Run the same gate locally before pushing. The failed run for `cea032f` expected an obsolete AQI sentence in a chat test; the revised test verifies the canonical answer for the changed profile, retaining the city/AQI and stale-response checks.
+
+The workflow records `test-results/vitest.junit.xml`, coverage, source/bundle metrics and Playwright failure traces as the `judging-evidence` artifact. Open the named failed step and this artifact to identify the failing assertion. No live provider key is used in CI. Previously failed runs remain failed; the revised checkout needs a new run after you choose to commit and push.

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { CITIES } from './cities';
+import type { SourceId } from './sources';
 export { CITIES } from './cities';
 
 export const COMMUTES = ['car', 'public', 'walk', 'home'] as const;
@@ -22,6 +23,18 @@ export const ASSISTANT_REASONS = [
   'offline',
   'unauthorized',
 ] as const;
+
+export const generationStatusShape = {
+  mode: z.enum(['gemini', 'fallback']),
+  reason: z.enum(ASSISTANT_REASONS),
+};
+
+export function hasCoherentGenerationStatus(value: {
+  mode: 'gemini' | 'fallback';
+  reason: string;
+}): boolean {
+  return (value.mode === 'gemini') === (value.reason === 'none');
+}
 
 export const profileSchema = z
   .object({
@@ -70,11 +83,9 @@ export const narrativeSchema = z
     { message: 'Action reasons must match the selected actions in order.' },
   );
 export const assistantResponseSchema = narrativeSchema
-  .safeExtend({
-    mode: z.enum(['gemini', 'fallback']),
-    reason: z.enum(ASSISTANT_REASONS),
-  })
-  .strict();
+  .safeExtend(generationStatusShape)
+  .strict()
+  .refine(hasCoherentGenerationStatus);
 export const savedStateSchema = z
   .object({
     version: z.literal(1),
@@ -82,7 +93,7 @@ export const savedStateSchema = z
     readingSavedAt: z.iso.datetime().optional(),
     completed: z
       .array(actionIdSchema)
-      .max(6)
+      .max(ACTION_IDS.length)
       .refine((ids) => new Set(ids).size === ids.length),
   })
   .strict();
@@ -101,7 +112,7 @@ export type Action = {
   category: 'routine' | 'indoor' | 'community';
   time: string;
   effort: string;
-  sourceId: string;
+  sourceId: SourceId;
 };
 export type AirBand = {
   label: string;

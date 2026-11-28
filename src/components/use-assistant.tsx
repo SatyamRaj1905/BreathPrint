@@ -23,9 +23,7 @@ export function useAssistant(request: AssistantRequest) {
     const current = new AbortController();
     controller.current = current;
     setResult({ key, loading: true, response: createFallback(request) });
-    const timeout = setTimeout(() => current.abort(), 10000);
     const response = await askAssistant(request, current.signal);
-    clearTimeout(timeout);
     if (controller.current === current)
       setResult({ key, loading: false, response });
   }

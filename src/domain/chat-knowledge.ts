@@ -1,4 +1,4 @@
-import { SOURCES } from './catalog';
+import { SOURCES, type SourceId } from './sources';
 import type { ChatTopic } from './chat-contracts';
 
 export const CHAT_SUGGESTIONS = [
@@ -8,7 +8,7 @@ export const CHAT_SUGGESTIONS = [
   'How is my carbon impact calculated?',
 ] as const;
 
-const TOPIC_SOURCES: Record<ChatTopic, readonly string[]> = {
+const TOPIC_SOURCES: Record<ChatTopic, readonly SourceId[]> = {
   about: [],
   aqi: ['cpcb'],
   city: ['cpcb'],

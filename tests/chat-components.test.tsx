@@ -16,6 +16,7 @@ import {
 } from '@/domain/chat-contracts';
 import { createChatFallback } from '@/domain/chat-answer';
 import { DEFAULT_PROFILE } from '@/domain/planner';
+import type { Profile } from '@/domain/contracts';
 
 function deferred() {
   let resolve: (value: Response) => void = () => {};
@@ -206,6 +207,11 @@ it('cancels on close, preserves safe local fallback and restores focus on native
 
 it('discards conversation and aborts work when the profile or selected city changes', async () => {
   const user = userEvent.setup();
+  const updatedProfile: Profile = {
+    ...DEFAULT_PROFILE,
+    city: 'Mumbai',
+    aqi: 164,
+  };
   const old = deferred();
   const fetcher = vi
     .fn<typeof fetch>()
@@ -223,11 +229,7 @@ it('discards conversation and aborts work when the profile or selected city chan
     screen.getByRole('button', { name: 'Open BreathPrint chat' }),
   );
   await user.click(screen.getByRole('button', { name: 'Is the AQI live?' }));
-  rerender(
-    <ChatAssistant
-      profile={{ ...DEFAULT_PROFILE, city: 'Mumbai', aqi: 164 }}
-    />,
-  );
+  rerender(<ChatAssistant profile={updatedProfile} />);
   expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   await user.click(
@@ -237,7 +239,11 @@ it('discards conversation and aborts work when the profile or selected city chan
     screen.getByRole('button', { name: 'Is the AQI live?' }),
   ).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Is the AQI live?' }));
-  expect(await screen.findByText(/current value is 164/)).toBeVisible();
+  const updatedAnswer = createChatFallback({
+    question: 'Is the AQI live?',
+    profile: updatedProfile,
+  }).answer;
+  expect(await screen.findByText(updatedAnswer, { exact: true })).toBeVisible();
   await act(async () =>
     old.resolve(
       generated(

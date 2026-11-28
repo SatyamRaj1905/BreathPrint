@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ACTION_IDS,
+  ASSISTANT_REASONS,
   GOALS,
   actionIdSchema,
   assistantRequestSchema,
@@ -226,4 +227,23 @@ describe('bounded versioned storage contract', () => {
       false,
     );
   });
+});
+
+describe('canonical generation provenance', () => {
+  it.each(ASSISTANT_REASONS)(
+    'enforces reason %s consistently with mode',
+    (reason) => {
+      const fallback = createFallback({
+        profile: DEFAULT_PROFILE,
+        goal: 'home',
+      });
+      for (const mode of ['fallback', 'gemini'] as const) {
+        const valid = (mode === 'gemini') === (reason === 'none');
+        expect(
+          assistantResponseSchema.safeParse({ ...fallback, mode, reason })
+            .success,
+        ).toBe(valid);
+      }
+    },
+  );
 });

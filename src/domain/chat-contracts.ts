@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { ASSISTANT_REASONS, profileSchema } from './contracts';
+import {
+  ASSISTANT_REASONS,
+  generationStatusShape,
+  hasCoherentGenerationStatus,
+  profileSchema,
+} from './contracts';
 
 export const CHAT_TOPICS = [
   'about',
@@ -31,11 +36,11 @@ export const chatAnswerSchema = z
 export const chatResponseSchema = chatAnswerSchema
   .extend({
     topic: chatTopicSchema,
-    mode: z.enum(['gemini', 'fallback']),
+    mode: generationStatusShape.mode,
     reason: z.enum([...ASSISTANT_REASONS, 'unsupported']),
   })
   .strict()
-  .refine((value) => (value.mode === 'gemini') === (value.reason === 'none'))
+  .refine(hasCoherentGenerationStatus)
   .refine(
     (value) =>
       value.mode !== 'gemini' ||

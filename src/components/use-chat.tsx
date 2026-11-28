@@ -18,7 +18,6 @@ type Pending = {
   id: number;
   request: ChatRequest;
   controller: AbortController;
-  timer: ReturnType<typeof setTimeout>;
 };
 type Active = { current: Pending | null };
 type Update = (update: (turns: ChatTurn[]) => ChatTurn[]) => void;
@@ -27,7 +26,6 @@ function dispose(active: Active) {
   const pending = active.current;
   active.current = null;
   if (!pending) return;
-  clearTimeout(pending.timer);
   pending.controller.abort();
 }
 
@@ -63,8 +61,7 @@ export function useChat(profile: Profile) {
     if (!request || active.current) return;
     const id = ++sequence.current;
     const controller = new AbortController();
-    const timer = setTimeout(() => stopRequest(active, setTurns), 10_000);
-    active.current = { id, controller, timer, request };
+    active.current = { id, controller, request };
     setTurns((previous) =>
       [...previous, { id, question: request.question, response: null }].slice(
         -CHAT_HISTORY_LIMIT,

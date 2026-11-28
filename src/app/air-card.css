@@ -1,0 +1,215 @@
+.air-card {
+  background: #fbefe1;
+  border: 1px solid #efdeca;
+  border-radius: var(--radius);
+  padding: 23px 24px 0;
+  overflow: hidden;
+  position: relative;
+}
+.air-card .eyebrow {
+  color: #785d47;
+  font-size: 0.75rem;
+}
+.data-tag {
+  background: #fff9f1;
+  border: 1px solid #ecddca;
+  color: #795d45;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  padding: 5px 7px;
+}
+.air-card-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 23px;
+  padding: 22px 0 24px;
+  position: relative;
+}
+.air-score {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.aqi-number {
+  font-size: 3.8rem;
+  letter-spacing: -3px;
+  color: #9c4e31;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.aqi-unit {
+  font-size: 0.75rem;
+  color: #795b44;
+  letter-spacing: 1px;
+  margin-top: 9px;
+}
+.air-summary {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 235px;
+  padding-right: 20px;
+  z-index: 1;
+}
+.air-status {
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8a4229;
+}
+.air-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #ac623d;
+  border-radius: 50%;
+}
+.air-summary p {
+  font-size: 1rem;
+  margin-top: 9px;
+  color: #725a48;
+  line-height: 1.6;
+}
+.air-art {
+  position: absolute;
+  right: -15px;
+  top: 4px;
+  width: 122px;
+  height: 117px;
+  color: #bd956d;
+  opacity: 0.38;
+  display: grid;
+  place-items: center;
+}
+.air-art > span {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid #c5a17d;
+  border-radius: 50%;
+}
+.air-art > span:nth-child(2) {
+  inset: 0;
+}
+.air-art > span:nth-child(3) {
+  inset: 24px;
+}
+.aqi-scale {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 15px;
+}
+.aqi-scale i {
+  height: 4px;
+  flex: 1;
+  border-radius: 4px;
+  background: #749e64;
+}
+.aqi-scale i:nth-child(2) {
+  background: #abc374;
+}
+.aqi-scale i:nth-child(3) {
+  background: #e3c86e;
+}
+.aqi-scale i:nth-child(4) {
+  background: #e1a16a;
+}
+.aqi-scale i:nth-child(5) {
+  background: #c47d62;
+}
+.aqi-scale i:nth-child(6) {
+  background: #ae5550;
+}
+.air-card-bottom {
+  border-top: 1px solid #ebdac3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+}
+.air-card-bottom > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: #79624d;
+}
+.air-card-bottom .text-button {
+  color: #78573d;
+  font-size: 0.75rem;
+}
+.tone-good {
+  background: #edf4e6;
+  border-color: #dae5ce;
+}
+.tone-good .aqi-number,
+.tone-good .air-status {
+  color: #496b32;
+}
+.tone-moderate {
+  background: #fbf5dd;
+}
+@media (min-width: 1450px) {
+  .air-card-body {
+    padding-block: 28px;
+  }
+  .air-summary {
+    max-width: 280px;
+  }
+}
+@media (max-width: 1200px) {
+  .air-card {
+    padding: 20px 18px 0;
+  }
+  .air-card-body {
+    gap: 16px;
+  }
+  .air-summary {
+    padding-right: 0;
+    max-width: 190px;
+  }
+  .air-art {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .air-summary {
+    max-width: 360px;
+  }
+  .air-art {
+    display: grid;
+  }
+}
+@media (max-width: 650px) {
+  .air-card {
+    padding: 20px 18px 0;
+  }
+  .air-card-body {
+    padding-block: 21px;
+    gap: 19px;
+  }
+  .aqi-number {
+    font-size: 3.7rem;
+  }
+  .air-summary {
+    padding-right: 0;
+  }
+  .air-art {
+    display: none;
+  }
+  .air-card-bottom {
+    flex-wrap: wrap;
+    padding-block: 8px;
+    gap: 2px;
+  }
+  .air-card-bottom .text-button {
+    min-height: 34px;
+  }
+}
+.air-card-bottom > span {
+  flex-wrap: wrap;
+  min-width: 0;
+}

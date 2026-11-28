@@ -1,4 +1,4 @@
-import { SOURCES } from './catalog';
+import { SOURCES } from './sources';
 import type { ActionId, Plan } from './contracts';
 import { CAR_KG_CO2_PER_KM, completionImpact } from './planner';
 

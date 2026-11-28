@@ -1,6 +1,6 @@
 import type { Action, ActionId } from '@/domain/contracts';
 import { Icon } from './icon';
-import { SOURCES } from '@/domain/catalog';
+import { SOURCES } from '@/domain/sources';
 
 type Props = {
   action: Action;

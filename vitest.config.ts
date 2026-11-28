@@ -14,6 +14,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['./tests/setup.ts'],
+    reporters: ['default', 'junit'],
+    outputFile: { junit: 'test-results/vitest.junit.xml' },
     coverage: {
       provider: 'v8',
       include: [

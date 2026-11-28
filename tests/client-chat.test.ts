@@ -20,7 +20,7 @@ it('sends only the bounded chat contract and validates a successful reply', asyn
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
-    signal: controller.signal,
+    signal: expect.any(AbortSignal),
   });
 });
 

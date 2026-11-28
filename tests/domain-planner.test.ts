@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACTION_IDS, CITIES, COMMUTES } from '@/domain/contracts';
-import { SOURCES } from '@/domain/catalog';
+import { SOURCES } from '@/domain/sources';
 import {
   CAR_KG_CO2_PER_KM,
   DEFAULT_PROFILE,

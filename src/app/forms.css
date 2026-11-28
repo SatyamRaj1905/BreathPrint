@@ -76,11 +76,6 @@
   grid-template-columns: 1fr 1fr;
   gap: 15px;
 }
-.field-hint {
-  font-size: 0.75rem;
-  color: var(--muted);
-  line-height: 1.7;
-}
 .profile-dialog .checkbox-label {
   display: flex;
   gap: 10px;
@@ -126,4 +121,38 @@
   .dialog-actions .button {
     flex: 1;
   }
+}
+.profile-dialog {
+  min-width: 0;
+  max-inline-size: calc(100dvw - 28px);
+}
+.profile-dialog fieldset {
+  min-inline-size: 0;
+}
+.dialog-heading > div {
+  min-width: 0;
+}
+.dialog-heading h2 {
+  overflow-wrap: anywhere;
+}
+.profile-dialog input,
+.profile-dialog select {
+  min-width: 0;
+  max-width: 100%;
+}
+.dialog-actions {
+  flex-wrap: wrap;
+}
+.dialog-actions .button {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .profile-dialog {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    margin-inline: 14px;
+  }
+}
+.profile-dialog .city-picker-label {
+  margin-bottom: 0;
 }

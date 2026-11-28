@@ -87,6 +87,58 @@ it('follows dynamic imports to server-only modules outside named server director
   );
 });
 
+it('accepts an app client entry whose imports stay within browser-safe modules', async () => {
+  const result = await runGate({
+    'src/app/widget.tsx':
+      "'use client'; import {value} from '../domain/value'; export const output=value;",
+    'src/domain/value.ts': 'export const value=1;',
+  });
+  expect(result.passed).toBe(true);
+});
+
+it.each(['src/app/widget.tsx', 'src/features/widget.tsx'])(
+  'rejects direct server imports from a directive-defined client entry: %s',
+  async (entry) => {
+    const result = await runGate({
+      [entry]:
+        "'use client'; import {secret} from '@/server/secret'; export const value=secret;",
+      'src/server/secret.ts': 'export const secret=1;',
+    });
+    expect(result.passed).toBe(false);
+    expect(result.output).toContain(`${entry}: browser imports server code`);
+  },
+);
+
+it('follows app client entries through dynamic imports and barrels to protected code', async () => {
+  const result = await runGate({
+    'src/app/widget.tsx':
+      "// A comment before the directive is valid.\n'use strict';\n'use client';\nexport const load=()=>import('../shared');",
+    'src/shared/index.ts': "export * from '../private/secret';",
+    'src/private/secret.ts': "import 'server-only'; export const secret=1;",
+  });
+  expect(result.passed).toBe(false);
+  expect(result.output).toContain(
+    'src/app/widget.tsx: browser imports server code',
+  );
+});
+
+it.each([
+  "// 'use client' is mentioned in a comment only.\n",
+  "/* 'use client'; */\n",
+  "const note='use client';\n",
+  "function note(){'use client';}\n",
+  '`use client`;\n',
+])(
+  'does not mistake non-directive text for a client boundary: %s',
+  async (prefix) => {
+    const result = await runGate({
+      'src/app/page.tsx': `${prefix}import {secret} from '../server/secret'; export const value=secret;`,
+      'src/server/secret.ts': 'export const secret=1;',
+    });
+    expect(result.passed).toBe(true);
+  },
+);
+
 it.each([
   "const target='./value'; import(target);",
   "export const value=require('./'+'value');",

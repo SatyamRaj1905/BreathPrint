@@ -1,9 +1,16 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import './dashboard.css';
+import './navigation.css';
+import './shell.css';
+import './air-card.css';
+import './impact-card.css';
+import './action-card.css';
+import './assistant-card.css';
+import './community.css';
+import './approach.css';
 import './forms.css';
 import './routine.css';
-import './features.css';
+import './comparison.css';
 import './city-picker.css';
 import './chat.css';
 

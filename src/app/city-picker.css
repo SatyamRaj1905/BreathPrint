@@ -1,5 +1,9 @@
-.profile-dialog .city-picker-label {
-  margin-bottom: 0;
+.city-picker {
+  margin-bottom: 13px;
+}
+.city-picker .field-hint {
+  font-size: 0.75rem;
+  margin-bottom: 15px;
 }
 .city-picker-suggestions {
   list-style: none;

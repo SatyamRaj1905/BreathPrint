@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Icon, type IconName } from './icon';
 
 export const VIEWS = [
@@ -17,6 +16,34 @@ const icons: Record<View, IconName> = {
   'Our approach': 'info',
 };
 
+function Brand({ onHome }: { onHome: () => void }) {
+  return (
+    <a
+      className="brand"
+      href="#main-content"
+      aria-label="BreathPrint home"
+      onClick={(event) => {
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        // Views share one route. Preserve the session on an ordinary Home click.
+        event.preventDefault();
+        onHome();
+      }}
+    >
+      <span className="brand-symbol">
+        <Icon name="leaf" size={27} />
+      </span>
+      breathprint<span className="brand-period">.</span>
+    </a>
+  );
+}
+
 export function Navigation({
   view,
   onChange,
@@ -28,17 +55,7 @@ export function Navigation({
 }) {
   return (
     <aside className="sidebar">
-      <Link
-        className="brand"
-        href="/"
-        aria-label="BreathPrint home"
-        onClick={() => onChange('Today')}
-      >
-        <span className="brand-symbol">
-          <Icon name="leaf" size={27} />
-        </span>
-        breathprint<span className="brand-period">.</span>
-      </Link>
+      <Brand onHome={() => onChange('Today')} />
       <p className="brand-caption">Small choices. Cleaner tomorrows.</p>
       <p className="nav-label">YOUR CLEAN AIR COMPANION</p>
       <nav aria-label="Main navigation">

@@ -1,20 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { ActionId, Profile, SavedState } from '@/domain/contracts';
-import { stateForCity } from '@/domain/city-selection';
+import type { ActionId, Profile } from '@/domain/contracts';
+import {
+  transitionHousehold,
+  type HouseholdChange,
+} from '@/domain/household-state';
 import { createPlan } from '@/domain/planner';
 import { householdStore } from '@/client/storage';
 import type { View } from './navigation';
-
-function commitCity(
-  state: SavedState,
-  city: Profile['city'],
-  clearUndo: () => void,
-) {
-  const next = stateForCity(state, city);
-  if (next === state) return;
-  householdStore.update(next);
-  clearUndo();
-}
 
 function usePlanSession() {
   const { state, persistent } = useSyncExternalStore(
@@ -24,34 +16,18 @@ function usePlanSession() {
   );
   const [undo, setUndo] = useState<ActionId[] | null>(null);
   const [editing, setEditing] = useState(false);
+  function change(command: HouseholdChange) {
+    const next = transitionHousehold({ state, undo }, command);
+    if (next.state !== state) householdStore.update(next.state);
+    setUndo(next.undo);
+  }
   function saveProfile(profile: Profile) {
-    householdStore.update({
-      version: 1,
+    change({
+      type: 'profile',
       profile,
-      completed: [],
-      ...(profile.aqiSource === 'user'
-        ? { readingSavedAt: new Date().toISOString() }
-        : {}),
+      readingSavedAt: new Date().toISOString(),
     });
-    setUndo(null);
     setEditing(false);
-  }
-  function toggle(id: ActionId) {
-    setUndo(null);
-    householdStore.update({
-      ...state,
-      completed: state.completed.includes(id)
-        ? state.completed.filter((item) => item !== id)
-        : [...state.completed, id],
-    });
-  }
-  function reset() {
-    setUndo([...state.completed]);
-    householdStore.update({ ...state, completed: [] });
-  }
-  function restore() {
-    if (undo) householdStore.update({ ...state, completed: undo });
-    setUndo(null);
   }
   return {
     state,
@@ -59,12 +35,11 @@ function usePlanSession() {
     editing,
     setEditing,
     saveProfile,
-    toggle,
-    reset,
-    restore,
+    toggle: (id: ActionId) => change({ type: 'toggle', id }),
+    reset: () => change({ type: 'reset' }),
+    restore: () => change({ type: 'restore' }),
     canUndo: undo !== null,
-    selectCity: (city: Profile['city']) =>
-      commitCity(state, city, () => setUndo(null)),
+    selectCity: (city: Profile['city']) => change({ type: 'city', city }),
   };
 }
 

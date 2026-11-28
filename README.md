@@ -29,7 +29,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The ignored `.env.local` file is already prepared. Paste a Google AI Studio key into its blank value:
+Open [localhost:3000](http://localhost:3000). The ignored `.env.local` file is already prepared. Set your Google AI Studio key there:
 
 ```dotenv
 GEMINI_API_KEY=your_google_ai_studio_key
@@ -61,12 +61,13 @@ npx playwright install chromium
 npm run verify:full
 ```
 
-Verified locally on 28 November 2026: **662 tests, 24 production-browser checks and the development regression passed**, measured logic coverage 100% across all four metrics, zero lint warnings and zero known production dependency vulnerabilities. Tested views have zero serious/critical axe findings. The gate runs formatting, lint, types, architecture checks, measured source budgets, logic coverage, production build, bundle budgets, browser journeys and the production dependency audit. [JUDGING.md](JUDGING.md) contains measured release evidence and verification limits; no evaluation score is promised.
+Verified locally on 29 November 2026: **811 tests, 34 production-browser checks and the development regression passed**, measured logic coverage 100% across all four metrics, zero lint warnings and zero known production dependency vulnerabilities. Tested views have zero serious/critical axe findings. The gate runs formatting, lint, types, architecture checks, measured source budgets, logic coverage, production build, bundle budgets, browser journeys and the production dependency audit. [JUDGING.md](JUDGING.md) contains measured release evidence and verification limits. [QUALITY.md](QUALITY.md) explains the confirmed GitHub failure and maintainability refactors. The supplied earlier evaluation reports 97.1 overall and 89 for Code Quality; the revised checkout has not been rescored.
 
 | Guide                                | Purpose                                                        |
 | ------------------------------------ | -------------------------------------------------------------- |
 | [DEPLOY.md](DEPLOY.md)               | Exact Render setup, environment and hosted smoke checks        |
 | [ARCHITECTURE.md](ARCHITECTURE.md)   | Canonical ownership, dependency direction and failure behavior |
+| [QUALITY.md](QUALITY.md)             | Code-quality findings, CI repair and before/after evidence     |
 | [TESTING.md](TESTING.md)             | Test pyramid, coverage scope and reproducible commands         |
 | [PERFORMANCE.md](PERFORMANCE.md)     | Measurement method, budgets and tradeoffs                      |
 | [SECURITY.md](SECURITY.md)           | Trust boundaries, secret handling and deployment constraints   |

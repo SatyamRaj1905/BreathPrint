@@ -7,7 +7,7 @@ import {
 import { createChatFallback, selectChatTopic } from '@/domain/chat-answer';
 import { CHAT_SUGGESTIONS, getChatSources } from '@/domain/chat-knowledge';
 import { DEFAULT_PROFILE, createPlan } from '@/domain/planner';
-import { SOURCES } from '@/domain/catalog';
+import { SOURCES } from '@/domain/sources';
 import { CITIES, COMMUTES, type Profile } from '@/domain/contracts';
 
 const questions = {

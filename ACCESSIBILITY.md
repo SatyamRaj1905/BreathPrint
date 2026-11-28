@@ -12,7 +12,7 @@ These choices are implementation evidence, not a WCAG certification. Source loca
 npm run test:e2e
 ```
 
-The final browser run on 28 November 2026 passed 24 production checks with zero serious/critical axe findings across the tested views. It exercised Chromium desktop and mobile emulation, semantic controls, tablet navigation names, native dialog focus restoration, live matching and empty city-suggestion states, mouse/touch/keyboard city selection, 125% text enlargement, reduced motion and axe checks. Component tests also check accessible names, state transitions and native input behavior. Record the actual final number and severity of axe findings in `JUDGING.md`; an automated pass does not establish screen-reader usability or complete WCAG conformance.
+The final browser run on 29 November 2026 passed 34 production checks with zero serious/critical axe findings across the tested views. It exercised Chromium desktop and mobile emulation, semantic controls, tablet navigation names, native dialog focus restoration, live matching and empty city-suggestion states, mouse/touch/keyboard city selection, 125% text enlargement, reduced motion and axe checks. Component tests also check accessible names, state transitions and native input behavior. Record the actual final number and severity of axe findings in `JUDGING.md`; an automated pass does not establish screen-reader usability or complete WCAG conformance.
 
 ## Manual checklist
 
@@ -35,3 +35,5 @@ The second audit added visible-name-matching source links, routine filter counts
 City autocomplete retains input focus while Arrow keys move the active descendant through a bounded listbox. Enter selects without submitting the profile form. Escape first closes suggestions, then can close the dialog; Tab/blur dismiss suggestions without committing typed text. Matching city/state labels and selection status remain available to assistive technology.
 
 The **Ask BreathPrint** chat uses a named native modal dialog with focus entry/restoration, a labeled question field, keyboard sending, quick-question buttons, a polite conversation log and explicit loading/Stop controls. Answers remain plain text with canonically named source links. Closing, clearing or changing profile prevents stale replies from being announced. Desktop/mobile and enlarged-text checks exercise the dialog; manual screen-reader verification remains outstanding.
+
+Visual QA found that a narrow AQI column could split a three-digit value across lines. The score now keeps its digits together while the summary wraps below when needed. A browser regression measures one text line at 320px with 100% and 200% text and checks both document and score bounds. Mobile navigation uses intrinsic item widths with a scrollable navigation region rather than splitting labels into isolated letters.

@@ -24,7 +24,7 @@ const GOAL_SUMMARIES: Record<AssistantRequest['goal'], string> = {
 
 export function createFallback(
   request: AssistantRequest,
-  reason: AssistantResponse['reason'] = 'no-key',
+  reason: Exclude<AssistantResponse['reason'], 'none'> = 'no-key',
 ): AssistantResponse {
   const plan = createPlan(request.profile);
   const actionIds = [...GOAL_ACTIONS[request.goal]];

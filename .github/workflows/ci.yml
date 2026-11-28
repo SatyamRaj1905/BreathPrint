@@ -1,5 +1,10 @@
 name: Release gate
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -10,9 +15,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run verify:full
+      - name: Install pinned dependencies
+        run: npm ci --include=dev
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run full release gate
+        run: npm run verify:full
+        env:
+          GEMINI_API_KEY: ''
+          APP_ORIGIN: http://localhost:3000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -23,3 +34,6 @@ jobs:
             test-results/bundle.json
             test-results/quality.json
             test-results/domain-performance.json
+            test-results/chat-performance.json
+            test-results/playwright/
+            test-results/vitest.junit.xml

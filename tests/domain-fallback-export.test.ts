@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACTION_IDS, GOALS, assistantResponseSchema } from '@/domain/contracts';
 import type { AssistantResponse } from '@/domain/contracts';
-import { SOURCES } from '@/domain/catalog';
+import { SOURCES } from '@/domain/sources';
 import { createCommunityText } from '@/domain/export';
 import { createFallback } from '@/domain/fallback';
 import { DEFAULT_PROFILE, createPlan } from '@/domain/planner';
@@ -26,8 +26,7 @@ describe('canonical deterministic fallback', () => {
     expect(result).toEqual(createFallback({ profile: DEFAULT_PROFILE, goal }));
   });
 
-  it.each<AssistantResponse['reason']>([
-    'none',
+  it.each<Exclude<AssistantResponse['reason'], 'none'>>([
     'no-key',
     'unavailable',
     'invalid',
@@ -38,6 +37,7 @@ describe('canonical deterministic fallback', () => {
     const request = { profile: DEFAULT_PROFILE, goal: 'family' as const };
     const result = createFallback(request, reason);
     expect(result).toEqual({ ...createFallback(request), reason });
+    expect(assistantResponseSchema.safeParse(result).success).toBe(true);
   });
 
   it('does not expose mutable fallback selections', () => {

@@ -88,4 +88,40 @@ describe('validated bounded local storage', () => {
     expect(denied.householdStore.getSnapshot().persistent).toBe(false);
     spy.mockRestore();
   });
+  it('accepts the exact character limit and rejects the next character without parsing it', () => {
+    const serialized = JSON.stringify(changed);
+    const bounded = serialized.padEnd(4096, ' ');
+    const accepted = createStore(() => memory(bounded)).getSnapshot();
+    expect(accepted).toEqual({ state: changed, persistent: true });
+    const rejected = createStore(() => memory(`${bounded} `)).getSnapshot();
+    expect(rejected).toEqual({ state: initial, persistent: true });
+  });
+  it('reports storage-provider failure and retains validated session changes', () => {
+    const store = createStore(() => {
+      throw new Error('storage capability denied');
+    });
+    expect(store.getSnapshot()).toEqual({ state: initial, persistent: false });
+    store.update(changed);
+    expect(store.getSnapshot()).toEqual({ state: changed, persistent: false });
+    expect(store.getServerSnapshot()).toEqual({
+      state: initial,
+      persistent: true,
+    });
+  });
+  it('does not persist, publish or replace the snapshot for an invalid mutation', () => {
+    const storage = memory(JSON.stringify(changed));
+    const store = createStore(() => storage);
+    const before = store.getSnapshot();
+    const listener = vi.fn();
+    store.subscribe(listener);
+    expect(() =>
+      store.update({
+        ...changed,
+        profile: { ...changed.profile, householdSize: 0 },
+      }),
+    ).toThrow();
+    expect(store.getSnapshot()).toBe(before);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+  });
 });

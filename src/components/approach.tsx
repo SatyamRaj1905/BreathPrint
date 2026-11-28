@@ -1,4 +1,4 @@
-import { SOURCES } from '@/domain/catalog';
+import { SOURCES } from '@/domain/sources';
 import { Icon } from './icon';
 
 const topics = [

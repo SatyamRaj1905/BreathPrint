@@ -1,10 +1,11 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import {
   chatRequestSchema,
   chatResponseSchema,
 } from '../../src/domain/chat-contracts';
 import { createChatFallback } from '../../src/domain/chat-answer';
+import { DEFAULT_PROFILE } from '../../src/domain/planner';
+import { assertNoSeriousViolations as checkAxe } from './support/accessibility';
 
 async function openChat(page: Page) {
   await page.getByRole('button', { name: 'Open BreathPrint chat' }).click();
@@ -13,15 +14,6 @@ async function openChat(page: Page) {
     dialog.getByRole('textbox', { name: 'Your question' }),
   ).toBeFocused();
   return dialog;
-}
-
-async function checkAxe(page: Page) {
-  const result = await new AxeBuilder({ page }).analyze();
-  expect(
-    result.violations.filter((item) =>
-      ['serious', 'critical'].includes(item.impact ?? ''),
-    ),
-  ).toEqual([]);
 }
 
 test('answers common questions with real built-in API guidance, sources and follow-ups without changing the plan', async ({
@@ -65,7 +57,11 @@ test('answers common questions with real built-in API guidance, sources and foll
   await question.press('Enter');
   await expect(log.locator('.chat-turn')).toHaveCount(2);
   await expect(log.locator('.chat-turn').last()).toContainText(
-    'national AQI scale',
+    createChatFallback({
+      question: 'Tell me more',
+      profile: DEFAULT_PROFILE,
+      previousTopic: 'aqi',
+    }).answer,
   );
   await expect(log.locator('.chat-turn').last()).toContainText(
     'not a live sensor reading',
@@ -145,7 +141,13 @@ test('labels controlled Gemini output, rejects malformed answers and recovers of
     'request interrupted',
   );
   await expect(log.locator('.chat-turn').last()).toContainText(
-    'one-way distance',
+    createChatFallback(
+      {
+        question: 'How is my carbon impact calculated?',
+        profile: DEFAULT_PROFILE,
+      },
+      'offline',
+    ).answer,
   );
   behavior = 'generated';
   await dialog.getByRole('button', { name: 'Try again', exact: true }).click();

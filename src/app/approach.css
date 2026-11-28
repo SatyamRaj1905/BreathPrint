@@ -1,0 +1,41 @@
+.approach > h2 {
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  font-weight: 400;
+  margin-top: 10px;
+}
+.approach-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-block: 30px;
+}
+.approach-grid article > svg {
+  color: #63854e;
+  margin-bottom: 13px;
+}
+.approach-grid h3 {
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+.approach-grid p {
+  font-size: 1rem;
+  color: var(--muted);
+}
+.approach > h3 {
+  font-size: 1rem;
+}
+.source-list {
+  line-height: 1.8;
+  font-size: 1rem;
+  padding-left: 20px;
+}
+@media (max-width: 650px) {
+  .approach-grid {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .approach > h2 {
+    font-size: 1.7rem;
+  }
+}

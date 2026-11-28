@@ -24,6 +24,7 @@ it('validates a response and sends only the canonical contract without a visitor
 });
 it.each([
   [401, 'unauthorized'],
+  [403, 'unauthorized'],
   [429, 'limited'],
   [500, 'unavailable'],
 ] as const)('uses canonical fallback for HTTP %s', async (status, reason) => {
@@ -51,4 +52,18 @@ it.each([
   expect(
     await askAssistant(request, new AbortController().signal, fetcher),
   ).toEqual(createFallback(request, 'offline'));
+});
+
+it.each([
+  { mode: 'fallback', reason: 'none' },
+  { mode: 'gemini', reason: 'offline' },
+])('rejects contradictory generation provenance %j', async (status) => {
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockResolvedValue(
+      Response.json({ ...createFallback(request), ...status }),
+    );
+  expect(
+    await askAssistant(request, new AbortController().signal, fetcher),
+  ).toEqual(createFallback(request, 'invalid'));
 });

@@ -15,7 +15,19 @@ async function collect(directory) {
   return groups.flat();
 }
 
-function importTargets(file, text, errors) {
+function isClientEntry(source) {
+  for (const statement of source.statements) {
+    if (
+      !ts.isExpressionStatement(statement) ||
+      !ts.isStringLiteral(statement.expression)
+    )
+      return false;
+    if (statement.expression.text === 'use client') return true;
+  }
+  return false;
+}
+
+function analyzeModule(file, text, errors) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const targets = new Set();
   function add(argument) {
@@ -46,7 +58,7 @@ function importTargets(file, text, errors) {
     ts.forEachChild(node, visit);
   }
   visit(source);
-  return targets;
+  return { imports: targets, clientEntry: isClientEntry(source) };
 }
 
 function resolveTarget(file, name, available) {
@@ -89,7 +101,7 @@ function checkCycles(graph, errors) {
   for (const file of graph.keys()) visit(file);
 }
 
-function checkBrowserReachability(graph, serverFiles, errors) {
+function checkBrowserReachability(graph, serverFiles, browserRoots, errors) {
   const parents = new Map();
   for (const [file, targets] of graph) {
     for (const target of targets) {
@@ -108,8 +120,8 @@ function checkBrowserReachability(graph, serverFiles, errors) {
       pending.push(parent);
     }
   }
-  for (const file of graph.keys()) {
-    if (browserFile(file) && protectedFiles.has(file))
+  for (const file of browserRoots) {
+    if (protectedFiles.has(file))
       errors.push(
         `${file}: browser imports server code directly or transitively`,
       );
@@ -122,13 +134,15 @@ const files = allFiles.filter((file) => /\.tsx?$/.test(file));
 const graph = new Map();
 const errors = [];
 const serverFiles = new Set();
+const browserRoots = new Set();
 for (const file of files) {
   const text = await readFile(file, 'utf8');
   const physicalLines = text.split('\n').length - Number(text.endsWith('\n'));
   if (physicalLines > 400) errors.push(`${file}: exceeds 400 physical lines`);
   if (/eslint-disable|@ts-ignore|@ts-expect-error|\bas any\b/.test(text))
     errors.push(`${file}: forbidden suppression or cast`);
-  const imports = importTargets(file, text, errors);
+  const { imports, clientEntry } = analyzeModule(file, text, errors);
+  if (browserFile(file) || clientEntry) browserRoots.add(file);
   const edges = [];
   if (
     file.startsWith('src/server/') ||
@@ -161,7 +175,7 @@ for (const file of files) {
   graph.set(file, edges);
 }
 checkCycles(graph, errors);
-checkBrowserReachability(graph, serverFiles, errors);
+checkBrowserReachability(graph, serverFiles, browserRoots, errors);
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
